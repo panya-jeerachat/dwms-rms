@@ -583,6 +583,37 @@ body.dlg-open{overflow:hidden}
 .top .act .homebtn{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--navy)}
 .top .act .homebtn svg{flex:none}
 
+/* ───── แชร์ลิงก์ + QR Code ───── */
+.dlg-box:has(.shr){width:min(1040px,100%)}
+.shr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:520px}
+.shr-l{background:linear-gradient(160deg,#EEF3FA,#E3EAF6);padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px 0 0 16px}
+.shr-prev{width:100%;max-width:400px;aspect-ratio:1080/1350;border-radius:16px;background:#fff;box-shadow:0 18px 40px -18px rgba(13,43,92,.45);display:grid;place-items:center;overflow:hidden}
+.shr-prev img{width:100%;height:100%;object-fit:contain;display:block;-webkit-touch-callout:default}
+.shr-load{color:var(--mute);font-size:14px;padding:20px;text-align:center}
+.shr-tip{font-size:12.5px;color:var(--mute);margin-top:10px;text-align:center}
+.shr-r{position:relative;padding:28px 28px 24px;display:flex;flex-direction:column}
+.shr-r h2{font-size:21px;color:var(--navy);padding-right:44px}
+.shr-r .lead{font-size:14px;color:var(--mute);margin:4px 0 16px;line-height:1.65}
+.shr-k{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.shr-url{display:flex;gap:6px;margin-bottom:16px}
+.shr-url input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;background:#F8FAFD;color:var(--ink)}
+.shr-url button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 14px;font:inherit;font-weight:600;color:var(--blue);cursor:pointer;white-space:nowrap}
+.shr-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shr-acts button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.shr-acts button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.shr-acts button.pri{grid-column:1/-1;background:var(--navy);border-color:var(--navy);color:#fff;padding:13px}
+.shr-acts button.pri:hover:not(:disabled){background:var(--blue);color:#fff}
+.shr-acts button:disabled{opacity:.5;cursor:wait}
+.shr-notes{margin:18px 0 0;padding:14px 16px 14px 32px;background:#F8FAFD;border-radius:12px;font-size:13px;color:var(--mute);line-height:1.8}
+@media(max-width:760px){
+  .shr{grid-template-columns:1fr;min-height:0}
+  .shr-l{border-radius:0;padding:18px 18px 12px;order:2}
+  .shr-prev{max-width:300px}
+  .shr-r{padding:20px 18px 6px;order:1}
+  .shr-acts{grid-template-columns:1fr}
+  .shr-notes{display:none}
+}
+
 /* โครงร่างระหว่างโหลด */
 .sk{background:linear-gradient(90deg,#E6ECF4 25%,#F1F5FA 37%,#E6ECF4 63%);background-size:400% 100%;animation:shim 1.3s ease infinite;border-radius:6px}
 @keyframes shim{0%{background-position:100% 50%}100%{background-position:0 50%}}
@@ -638,7 +669,7 @@ body.dlg-open{overflow:hidden}
     <div class="act">
       <span class="sync" id="sync" hidden><i></i><span class="txt"></span></span>
       <a class="homebtn" id="homeBtn" href="https://eng.msu.ac.th/" title="หน้าหลัก"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg> <span class="lbl">หน้าหลัก</span></a>
-      <button onclick="copyLink()" aria-label="คัดลอกลิงก์หน้านี้">🔗 <span class="lbl">คัดลอกลิงก์</span></button>
+      <button onclick="openShare()" aria-label="แชร์ลิงก์และ QR Code ของหน้านี้"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-2px"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"/></svg> <span class="lbl">ลิงก์ / QR Code</span></button>
       <button onclick="window.print()" aria-label="พิมพ์หรือบันทึกเป็น PDF">🖨 <span class="lbl">พิมพ์ / PDF</span></button>
       <span class="vsep" aria-hidden="true"></span>
       <span class="adm-split">
@@ -1386,6 +1417,113 @@ function copy(text,msg){
       try{ document.execCommand('copy'); toast(msg); }catch(e){} document.body.removeChild(t); });
 }
 function copyLink(){ copy(pageUrl()+(location.hash||''),'คัดลอกลิงก์แล้ว'); }
+/*══════════════════════════════════════════════════════════════════
+  แชร์ลิงก์ + QR Code + การ์ดประกาศผลงาน (PNG) — ใช้ได้ทั้งหน้าคลังผลงานของคณะและหน้ารายบุคคล
+  ไลบรารี QR (qrcode-generator, MIT) โหลดเมื่อเปิดหน้าต่างนี้เท่านั้น จึงไม่ทำให้หน้าเว็บช้า
+══════════════════════════════════════════════════════════════════*/
+var QR_LIBS=['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'];
+var SHARE={url:'',card:null,qr:null};
+function loadQrLib(){
+  if(window.qrcode) return Promise.resolve();
+  return QR_LIBS.reduce(function(p,src){ return p.catch(function(){ return new Promise(function(ok,no){
+    var s=document.createElement('script'); s.src=src; s.async=true; s.onload=function(){ window.qrcode?ok():no(); }; s.onerror=no; document.head.appendChild(s); }); }); }, Promise.reject());
+}
+function shareInfo(){
+  var fac=!CONFIG.U, p=(window.D&&D.profile)||{};
+  return fac?{kind:'คลังผลงานของคณะ',top:BRAND.title,name:BRAND.title,sub:BRAND.org,photo:'',caption:'สแกนเพื่อเข้าชมคลังผลงานวิชาการและวิจัย',file:'qr-คลังผลงาน'}
+    :{kind:'หน้าผลงาน',top:BRAND.title,name:p.name_th||'ผลงานวิชาการและวิจัย',sub:[p.position,p.unit||BRAND.org].filter(Boolean).join(' · '),photo:p.photo||'',caption:'สแกนเพื่อดูผลงานวิชาการและวิจัย',file:'qr-'+(CONFIG.U||'profile')};
+}
+function openShare(){
+  SHARE.url=pageUrl();
+  var I=shareInfo();
+  if($('dlg').hidden) LAST_FOCUS=document.activeElement;
+  $('dlgBox').innerHTML='<div class="shr">'+
+    '<div class="shr-l"><div class="shr-prev" id="shrPrev"><div class="shr-load">กำลังสร้าง QR Code…</div></div>'+
+      '<p class="shr-tip">บนมือถือ: <b>กดค้างที่รูป</b> เพื่อบันทึก หรือกดปุ่ม “แชร์รูปภาพ”</p></div>'+
+    '<div class="shr-r"><button class="dlg-x" type="button" onclick="closeShare()" aria-label="ปิด">×</button>'+
+      '<h2 id="dlgTitle">QR Code '+esc(I.kind)+'</h2>'+
+      '<p class="lead">สแกนเพื่อเปิด'+esc(I.kind)+' · บันทึกเป็นรูปเพื่อส่งต่อ หรือใช้ประกาศผลงานในโปสเตอร์ สไลด์ และโซเชียล</p>'+
+      '<label class="shr-k" for="shrUrl">ลิงก์'+esc(I.kind)+'</label>'+
+      '<div class="shr-url"><input id="shrUrl" readonly value="'+esc(SHARE.url)+'" onfocus="this.select()"><button type="button" onclick="copy(SHARE.url,\'คัดลอกลิงก์แล้ว\')">คัดลอก</button></div>'+
+      '<div class="shr-acts">'+
+        '<button type="button" class="pri" id="shrCard" onclick="saveShare(\'card\')" disabled>⬇ บันทึกการ์ดประกาศผลงาน (PNG)</button>'+
+        '<button type="button" id="shrQr" onclick="saveShare(\'qr\')" disabled>⬇ บันทึกเฉพาะ QR Code</button>'+
+        '<button type="button" id="shrShare" onclick="shareImage()" hidden>📤 แชร์รูปภาพ</button>'+
+        '<button type="button" onclick="copy(SHARE.url,\'คัดลอกลิงก์แล้ว\')">🔗 คัดลอกลิงก์</button>'+
+      '</div>'+
+      '<ul class="shr-notes"><li>การ์ดขนาด 1080 × 1350 พิกเซล เหมาะกับโพสต์โซเชียลและโปสเตอร์</li><li>QR Code ความละเอียดสูง (1024 พิกเซล) พิมพ์ขนาดใหญ่ได้คมชัด</li>'+
+        '<li>ลิงก์นี้เปิดได้ทุกเครื่องโดยไม่ต้องเข้าสู่ระบบ</li></ul>'+
+    '</div></div>';
+  $('dlg').hidden=false; document.body.classList.add('dlg-open'); $('dlgBox').focus();
+  loadQrLib().then(function(){ return buildShare(I); }).catch(function(){
+    $('shrPrev').innerHTML='<div class="shr-load">สร้าง QR Code ไม่ได้ (โหลดไลบรารีไม่สำเร็จ) — ยังคัดลอกลิงก์ได้ตามปกติ</div>';
+  });
+}
+function closeShare(){ SHARE.card=SHARE.qr=null; closeWork(); }
+function qrMatrix(text){ var q=qrcode(0,'M'); q.addData(text); q.make(); var n=q.getModuleCount(), m=[]; for(var r=0;r<n;r++){ m.push([]); for(var c=0;c<n;c++) m[r].push(q.isDark(r,c)); } return m; }
+function drawQr(ctx,m,x,y,size,color){
+  var n=m.length, cell=size/n; ctx.fillStyle=color||'#0D2B5C';
+  for(var r=0;r<n;r++) for(var c=0;c<n;c++) if(m[r][c]) ctx.fillRect(Math.floor(x+c*cell),Math.floor(y+r*cell),Math.ceil(cell),Math.ceil(cell));
+}
+function fitFont(ctx,text,weight,max,min,width){ var s=max; do{ ctx.font=weight+' '+s+'px '+getComputedStyle(document.body).fontFamily; if(ctx.measureText(text).width<=width) break; s-=2; }while(s>min); return s; }
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function loadImg(src){ return new Promise(function(ok){ if(!src){ ok(null); return; } var i=new Image(); i.crossOrigin='anonymous'; i.onload=function(){ ok(i); }; i.onerror=function(){ ok(null); }; i.src=src; setTimeout(function(){ ok(null); },4000); }); }
+/* ตรวจว่าวาดรูปลง canvas แล้วยังบันทึกไฟล์ได้ (รูปจากต่างโดเมนที่ไม่อนุญาต จะทำให้บันทึกไม่ได้ → ข้ามรูปนั้น) */
+function canExport(img){ try{ var c=document.createElement('canvas'); c.width=c.height=2; c.getContext('2d').drawImage(img,0,0,2,2); c.toDataURL(); return true; }catch(e){ return false; } }
+function buildShare(I){
+  var m=qrMatrix(SHARE.url);
+  var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
+  return ready.then(function(){ return Promise.all([loadImg(I.photo),loadImg(BRAND.logo)]); }).then(function(imgs){
+    var photo=imgs[0]&&canExport(imgs[0])?imgs[0]:null, logo=imgs[1]&&canExport(imgs[1])?imgs[1]:null;
+    var W=1080,H=1350,c=document.createElement('canvas'); c.width=W; c.height=H; var x=c.getContext('2d');
+    x.fillStyle='#F4F7FC'; x.fillRect(0,0,W,H);
+    var hh=photo?470:400, g=x.createLinearGradient(0,0,W,hh); g.addColorStop(0,'#0D2B5C'); g.addColorStop(.6,'#1565C0'); g.addColorStop(1,'#4F46E5');
+    x.fillStyle=g; x.fillRect(0,0,W,hh);
+    x.fillStyle='rgba(255,255,255,.08)'; x.beginPath(); x.arc(W-90,40,220,0,Math.PI*2); x.fill(); x.beginPath(); x.arc(80,hh-10,140,0,Math.PI*2); x.fill();
+    x.textAlign='center'; x.fillStyle='rgba(255,255,255,.9)';
+    var y=photo?70:96;
+    fitFont(x,I.top,'400',34,22,W-160); x.fillText(I.top,W/2,y);
+    if(photo){ var pr=86, cy=y+30+pr; x.save(); x.beginPath(); x.arc(W/2,cy,pr+6,0,Math.PI*2); x.fillStyle='#fff'; x.fill(); x.beginPath(); x.arc(W/2,cy,pr,0,Math.PI*2); x.clip();
+      var sc=Math.max(2*pr/photo.width,2*pr/photo.height); x.drawImage(photo,W/2-photo.width*sc/2,cy-photo.height*sc/2,photo.width*sc,photo.height*sc); x.restore(); y=cy+pr+74; }
+    else y+=98;
+    x.fillStyle='#fff'; fitFont(x,I.name,'700',76,40,W-140); x.fillText(I.name,W/2,y);
+    x.fillStyle='rgba(255,255,255,.88)'; fitFont(x,I.sub,'400',32,20,W-140); x.fillText(I.sub,W/2,y+56);
+    /* ขนาด QR คำนวณจากพื้นที่ที่เหลือ: หัวการ์ด + QR + คำบรรยาย 2 บรรทัด ต้องไม่ชนแถบท้าย (H-70) */
+    var foot=H-70, textH=130, qy=hh+40, bw=Math.min(680,foot-textH-qy-20), qs=bw-80, qx=(W-bw)/2;
+    x.save(); x.shadowColor='rgba(13,43,92,.18)'; x.shadowBlur=40; x.shadowOffsetY=12; rr(x,qx,qy,bw,bw,36); x.fillStyle='#fff'; x.fill(); x.restore();
+    drawQr(x,m,qx+40,qy+40,qs,'#0D2B5C');
+    var ty=qy+bw+62;
+    x.fillStyle='#0D2B5C'; fitFont(x,I.caption,'700',44,26,W-140); x.fillText(I.caption,W/2,ty);
+    var short=SHARE.url.replace(/^https?:\/\//,''); x.fillStyle='#5E6B80'; fitFont(x,short,'400',26,14,W-140); x.fillText(short,W/2,ty+46);
+    x.fillStyle='#0D2B5C'; x.fillRect(0,H-70,W,70);
+    x.fillStyle='#fff'; fitFont(x,BRAND.org,'400',26,16,logo?W-300:W-120); x.textAlign=logo?'left':'center';
+    if(logo){ var lh=44, lw=Math.min(180,logo.width*lh/logo.height); rr(x,40,H-63,lw+16,56,10); x.fillStyle='#fff'; x.fill(); x.drawImage(logo,48,H-57,lw,lh); x.fillStyle='#fff'; x.fillText(BRAND.org,lw+80,H-26); }
+    else x.fillText(BRAND.org,W/2,H-26);
+    SHARE.card=c;
+    var q=document.createElement('canvas'); q.width=q.height=1024; var qc=q.getContext('2d'); qc.fillStyle='#fff'; qc.fillRect(0,0,1024,1024); drawQr(qc,m,72,72,880,'#000');
+    SHARE.qr=q;
+    $('shrPrev').innerHTML='<img src="'+c.toDataURL('image/png')+'" alt="การ์ด QR Code '+esc(I.name)+' — กดค้างเพื่อบันทึก">';
+    $('shrCard').disabled=false; $('shrQr').disabled=false;
+    try{ if(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'x.png',{type:'image/png'})]})) $('shrShare').hidden=false; }catch(e){}
+  });
+}
+function shareBlob(kind){ return new Promise(function(ok){ (kind==='qr'?SHARE.qr:SHARE.card).toBlob(ok,'image/png'); }); }
+function saveShare(kind){
+  var I=shareInfo();
+  shareBlob(kind).then(function(b){
+    var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=I.file+(kind==='qr'?'':'-card')+'.png';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+    toast(kind==='qr'?'บันทึก QR Code แล้ว':'บันทึกการ์ดประกาศผลงานแล้ว');
+  });
+}
+function shareImage(){
+  var I=shareInfo();
+  shareBlob('card').then(function(b){
+    var f=new File([b],I.file+'-card.png',{type:'image/png'});
+    return navigator.share({files:[f],title:I.name,text:I.caption+' '+SHARE.url});
+  }).catch(function(e){ if(e&&e.name!=='AbortError') toast('แชร์ไม่สำเร็จ — ใช้ปุ่มบันทึกแทน'); });
+}
+
 
 /* ประวัติ */
 function cvView(){
